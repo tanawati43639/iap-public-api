@@ -24,6 +24,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: iap-public-api-config
+            - secretRef:
+                name: azure-creds
           readinessProbe:
             httpGet:
               path: /health
