@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from azure.identity import DefaultAzureCredential
+from azure.identity import EnvironmentCredential
 from azure.keyvault.secrets import SecretClient
 from pydantic import Field
 from pydantic_settings import BaseSettings
@@ -34,7 +34,7 @@ def get_settings() -> Settings:
 
 def load_secrets_from_key_vault(settings: Settings) -> None:
     vault_url = f"https://{settings.key_vault_name}.vault.azure.net"
-    credential = DefaultAzureCredential()
+    credential = EnvironmentCredential()
     client = SecretClient(vault_url=vault_url, credential=credential)
 
     settings.api_id = client.get_secret(settings.api_id_secret_name).value
