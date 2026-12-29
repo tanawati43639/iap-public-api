@@ -22,13 +22,9 @@ app.include_router(user.router)
 async def startup_event():
     settings = get_settings()
 
-    if settings.api_id and settings.api_key:
-        logger.info("Using credentials from environment variables")
-        return
-
     try:
         load_secrets_from_key_vault(settings)
-        logger.info("Loaded secrets from Azure Key Vault")
+        logger.info("Loaded API credentials from Azure Key Vault")
     except Exception as e:
-        logger.warning("Failed to load secrets from Key Vault: %s", e)
-        logger.warning("Set IAP_API_ID and IAP_API_KEY environment variables for local development")
+        logger.error("Failed to load secrets from Key Vault: %s", e)
+        raise

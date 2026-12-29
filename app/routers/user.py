@@ -2,9 +2,11 @@ import logging
 
 from fastapi import APIRouter, Depends
 
+from app.config import get_settings
 from app.dependencies import verify_api_credentials
 from app.models.level import LevelData, LevelInquiryResponse
 from app.models.user import UserData, UserInquiryResponse
+from app.services.ms_graph import get_app_roles
 
 logger = logging.getLogger("app.routers.user")
 
@@ -16,25 +18,40 @@ async def level_inquiry(credentials: dict = Depends(verify_api_credentials)):
     request_uid = credentials["requestUID"]
     logger.info("levelInquiry called", extra={"requestUID": request_uid})
 
-    # TODO: implement actual data retrieval
-    sample_levels = [
-        LevelData(LEVEL="A", DESCRIPTION="A level", FUNCTION="A01"),
-        LevelData(LEVEL="A", DESCRIPTION="A level", FUNCTION="A02"),
-        LevelData(LEVEL="B", DESCRIPTION="B level", FUNCTION=""),
-        LevelData(LEVEL="C", DESCRIPTION="C level", FUNCTION=""),
+    settings = get_settings()
+
+    try:
+        app_roles = await get_app_roles(settings)
+    except Exception as e:
+        logger.error("Failed to fetch appRoles: %s", e, extra={"requestUID": request_uid})
+        return LevelInquiryResponse(
+            resStatus="E",
+            errorDesc=str(e),
+            APP_CODE=settings.app_code,
+            Levels=[],
+        )
+
+    levels = [
+        LevelData(
+            LEVEL=role.get("value", ""),
+            DESCRIPTION=role.get("description", ""),
+            FUNCTION=role.get("displayName", ""),
+        )
+        for role in app_roles
+        if role.get("isEnabled", False)
     ]
 
     logger.info(
         "levelInquiry completed, levels_count=%d",
-        len(sample_levels),
+        len(levels),
         extra={"requestUID": request_uid},
     )
 
     return LevelInquiryResponse(
         resStatus="C",
         errorDesc="",
-        APP_CODE="ABC",
-        Levels=sample_levels,
+        APP_CODE=settings.app_code,
+        Levels=levels,
     )
 
 
@@ -42,6 +59,8 @@ async def level_inquiry(credentials: dict = Depends(verify_api_credentials)):
 async def user_inquiry(credentials: dict = Depends(verify_api_credentials)):
     request_uid = credentials["requestUID"]
     logger.info("userInquiry called", extra={"requestUID": request_uid})
+
+    settings = get_settings()
 
     # TODO: implement actual data retrieval
     sample_users = [
@@ -80,6 +99,6 @@ async def user_inquiry(credentials: dict = Depends(verify_api_credentials)):
     return UserInquiryResponse(
         resStatus="C",
         errorDesc="",
-        APP_CODE="ABC",
+        APP_CODE=settings.app_code,
         Users=sample_users,
     )

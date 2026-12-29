@@ -14,15 +14,18 @@ async def verify_api_credentials(
 ) -> dict:
     settings = get_settings()
 
-    if apiId != settings.api_id or apiKey != settings.api_key:
-        logger.warning(
-            "Authentication failed for apiId=%s",
-            apiId,
-            extra={"requestUID": requestUID},
-        )
+    if apiId != settings.api_id:
+        logger.warning("Authentication failed: invalid apiId=%s", apiId, extra={"requestUID": requestUID})
         raise HTTPException(
             status_code=401,
-            detail={"resStatus": "E", "errorDesc": "APIKEY is incorrect."},
+            detail={"resStatus": "E", "errorDesc": "apiId is incorrect."},
+        )
+
+    if apiKey != settings.api_key:
+        logger.warning("Authentication failed: invalid apiKey for apiId=%s", apiId, extra={"requestUID": requestUID})
+        raise HTTPException(
+            status_code=401,
+            detail={"resStatus": "E", "errorDesc": "apiKey is incorrect."},
         )
 
     return {"apiId": apiId, "apiKey": apiKey, "requestUID": requestUID}
