@@ -12,4 +12,4 @@ patches:
 images:
   - name: iap-public-api
     newName: ghcr.io/tanawati43639/iap-public-api
-    newTag: latest
+    newTag: 2-1cb8ba3
