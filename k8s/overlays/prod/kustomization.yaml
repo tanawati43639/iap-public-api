@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: iap-public-api-prod
+
+resources:
+  - ../../base
+
+patches:
+  - path: replicas.yaml
+
+images:
+  - name: iap-public-api
+    newName: ghcr.io/tanawati43639/iap-public-api
+    newTag: prod-latest

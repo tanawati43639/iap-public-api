@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iap-public-api
+  labels:
+    app: iap-public-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: iap-public-api
+  template:
+    metadata:
+      labels:
+        app: iap-public-api
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: api
+          image: iap-public-api
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: iap-public-api-config
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
